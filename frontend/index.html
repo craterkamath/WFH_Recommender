@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WFH Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .policy-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .policy-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .policy-card strong {
+            display: block;
+            color: #667eea;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .policy-card span {
+            font-size: 24px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        /* Image Drop Zone Styles */
+        .image-drop-zone {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            margin-bottom: 10px;
+        }
+
+        .image-drop-zone:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .image-drop-zone.drag-over {
+            border-color: #22c55e;
+            background: #f0fff4;
+            transform: scale(1.02);
+        }
+
+        .image-drop-zone.uploading {
+            border-color: #fbbf24;
+            background: #fffbeb;
+            pointer-events: none;
+        }
+
+        .drop-zone-content {
+            pointer-events: none;
+        }
+
+        .drop-icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .drop-subtitle {
+            color: #999;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .image-upload-status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .image-upload-status.loading {
+            display: block;
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+            color: #c2410c;
+        }
+
+        .image-upload-status.success {
+            display: block;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #166534;
+        }
+
+        .image-upload-status.error {
+            display: block;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-box.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-box.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status-box.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            display: block;
+        }
+
+        .compliance-status {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .compliance-status.compliant {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .compliance-status.non-compliant {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .suggestions-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .suggestion-item {
+            padding: 10px;
+            background: white;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .forecast-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 10px;
+        }
+
+        .forecast-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .forecast-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .forecast-status.compliant {
+            background: #28a745;
+        }
+
+        .forecast-status.non-compliant {
+            background: #dc3545;
+        }
+
+        .calendar-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-controls button {
+            padding: 8px 12px;
+        }
+
+        .calendar-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-day-header {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            padding: 6px 0;
+        }
+
+        .calendar-day-header.weekend {
+            color: #bbb;
+        }
+
+        .calendar-day {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            font-size: 13px;
+            user-select: none;
+        }
+
+        .calendar-day.weekend {
+            background: #f3f4f6;
+            color: #9ca3af;
+            cursor: not-allowed;
+            border-color: #e5e7eb;
+        }
+
+        .calendar-day.inactive {
+            color: #bbb;
+            cursor: default;
+            background: #f9fafb;
+        }
+
+        .calendar-day.office {
+            background: #3b82f6;
+            color: #fff;
+            border-color: #3b82f6;
+        }
+
+        .calendar-day.wfh {
+            background: #ef4444;
+            color: #fff;
+            border-color: #ef4444;
+        }
+
+        .calendar-day.suggested {
+            background: #fbbf24;
+            color: #000;
+            border-color: #f59e0b;
+        }
+
+        .calendar-day.holiday {
+            background: #22c55e;
+            color: #fff;
+            border-color: #22c55e;
+        }
+
+        .calendar-day.today::after {
+            content: '●';
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 8px;
+            color: #fbbf24;
+        }
+
+        .calendar-day {
+            position: relative;
+        }
+
+        .calendar-legend {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 WFH Planning Assistant</h1>
+            <p>Plan your work-from-home days while staying compliant with office attendance policies</p>
+            <div class="policy-info" id="policyInfo">
+                <!-- Loaded dynamically -->
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Policy Configuration Section -->
+            <div class="card">
+                <h2>⚙️ Configure Policy</h2>
+                <div id="configStatus" class="status-box"></div>
+
+                <div class="form-group">
+                    <label>Min Days per Week in Office:</label>
+                    <input type="number" id="minDaysPerWeek" min="1" max="5" value="4">
+                </div>
+
+                <div class="form-group">
+                    <label>Rolling Window (weeks):</label>
+                    <input type="number" id="rollingWindow" min="4" max="52" value="12">
+                </div>
+
+                <div class="form-group">
+                    <label>Best Weeks to Count:</label>
+                    <input type="number" id="bestWeeks" min="1" max="52" value="8">
+                </div>
+
+                <button onclick="updatePolicy()">Update Policy</button>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card">
+                <h2>📤 Upload Attendance Data</h2>
+                <div id="uploadStatus" class="status-box"></div>
+
+                <!-- Calendar Image Upload -->
+                <div class="form-group">
+                    <label>📷 Extract from Calendar Image</label>
+                    <div id="imageDropZone" class="image-drop-zone">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📁</span>
+                            <p>Drag & drop a calendar image here</p>
+                            <p class="drop-subtitle">or click to browse</p>
+                        </div>
+                        <input type="file" id="calendarImageInput" accept="image/*" style="display: none;">
+                    </div>
+                    <div id="imageUploadStatus" class="image-upload-status"></div>
+                    <small>Upload a calendar screenshot with blue-marked office days. The system will auto-detect months and extract dates.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Office Days Only (JSON array of dates)</label>
+                    <textarea id="officeDays" placeholder='["2026-01-05", "2026-01-06", "2026-01-08"]'></textarea>
+                    <small>Paste an array of dates you were in office</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Holidays (JSON)</label>
+                    <textarea id="holidayData" placeholder='[{"date": "2025-01-26", "name": "Republic Day"}]'></textarea>
+                    <small>Paste JSON with date and name fields</small>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <button onclick="loadDefaultHolidays()" style="background: #28a745; margin-right: 10px;">📅 Load Default Holidays</button>
+                    <small style="display: block; margin-top: 5px; color: #666;">Click to load Indian public holidays (2025-2026)</small>
+                </div>
+
+                <button onclick="uploadFromTextarea()">Upload Data</button>
+            </div>
+
+            <!-- Validation & Forecast Section -->
+            <div class="card">
+                <h2>✅ Compliance Status</h2>
+                <div id="complianceStatus"></div>
+                <div id="complianceMessage"></div>
+            </div>
+        </div>
+
+        <!-- Forecast Section -->
+        <div class="calendar-card full-width">
+            <h2>🗓️ Interactive Calendar</h2>
+            <p style="color: #666; margin-bottom: 10px;">Click to cycle: Office (blue) → WFH (red) → Holiday (green) → Clear</p>
+            <div class="calendar-controls">
+                <button onclick="prevMonth()">◀</button>
+                <div class="calendar-title" id="calendarTitle"></div>
+                <button onclick="nextMonth()">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar-legend">
+                <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Office</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>WFH</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span>Suggested WFH</div>
+                <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>Holiday</div>
+            </div>
+        </div>
+
+        <!-- Forecast Section -->
+        <div class="card full-width">
+            <h2 id="forecastTitle">📊 Compliance Forecast (12-Week Rolling Window)</h2>
+            <div id="forecastChart" class="chart-container">
+                <p style="color: #999;">Load data to see forecast</p>
+            </div>
+        </div>
+
+        <!-- Suggestions Section -->
+        <div class="card full-width">
+            <h2>💡 WFH Day Suggestions</h2>
+            <div class="form-group">
+                <label>Number of WFH days to suggest:</label>
+                <input type="number" id="numDays" value="0" min="0" max="20">
+            </div>
+            <button onclick="getSuggestions()">Get Suggestions</button>
+            <div id="suggestionsOutput" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Use relative URL since frontend is served from Flask
+        const API_URL = '/api';
+
+        // Helper for API calls with session credentials
+        async function apiCall(endpoint, options = {}) {
+            const defaultOptions = {
+                credentials: 'same-origin'  // Required for session cookies
+            };
+            return fetch(`${API_URL}/${endpoint}`, { ...defaultOptions, ...options });
+        }
+
+        const calendarState = {
+            office: new Set(),
+            wfh: new Set(),
+            holidays: new Set(),
+            suggestedWfh: new Set()
+        };
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+        // Load policy on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPolicy();
+            renderCalendar();
+            setupImageUpload();
+        });
+
+        // Setup image upload drag & drop
+        function setupImageUpload() {
+            const dropZone = document.getElementById('imageDropZone');
+            const fileInput = document.getElementById('calendarImageInput');
+
+            // Click to browse
+            dropZone.addEventListener('click', () => fileInput.click());
+
+            // File selected via input
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleImageUpload(e.target.files[0]);
+                }
+            });
+
+            // Drag & drop events
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+
+                if (e.dataTransfer.files.length > 0) {
+                    handleImageUpload(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        // Handle image upload and extraction
+        async function handleImageUpload(file) {
+            const dropZone = document.getElementById('imageDropZone');
+            const statusDiv = document.getElementById('imageUploadStatus');
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                statusDiv.className = 'image-upload-status error';
+                statusDiv.textContent = '❌ Please upload an image file (PNG, JPG, etc.)';
+                return;
+            }
+
+            // Show loading state
+            dropZone.classList.add('uploading');
+            statusDiv.className = 'image-upload-status loading';
+            statusDiv.innerHTML = '⏳ Processing calendar image... <em>Detecting months and extracting dates</em>';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+
+                const response = await apiCall('extract-calendar', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Update Office Days textarea
+                    document.getElementById('officeDays').value = JSON.stringify(result.dates, null, 2);
+
+                    // Update calendar state
+                    calendarState.office = new Set(result.dates);
+
+                    // Re-render calendar
+                    renderCalendar();
+
+                    // Show success message
+                    statusDiv.className = 'image-upload-status success';
+                    statusDiv.innerHTML = `✅ ${result.message}`;
+
+                    // Auto-upload the data
+                    setTimeout(() => {
+                        uploadFromTextarea();
+                    }, 500);
+                } else {
+                    statusDiv.className = 'image-upload-status error';
+                    statusDiv.innerHTML = `❌ ${result.error}${result.hint ? '<br><em>' + result.hint + '</em>' : ''}`;
+                }
+            } catch (error) {
+                statusDiv.className = 'image-upload-status error';
+                statusDiv.textContent = `❌ Failed to process image: ${error.message}`;
+            } finally {
+                dropZone.classList.remove('uploading');
+            }
+        }
+
+        async function loadPolicy() {
+            try {
+                const response = await apiCall('policy');
+                const policy = await response.json();
+
+                // Update policy info display
+                document.getElementById('policyInfo').innerHTML = `
+                    <div class="policy-card">
+                        <strong>Min Days/Week</strong>
+                        <span>${policy.min_days_per_week}</span>
+                    </div>
+                    <div class="policy-card">
+                        <strong>Rolling Window</strong>
+                        <span>${policy.rolling_window_weeks} weeks</span>
+                    </div>
+                    <div class="policy-card">
+                        <strong>Best Weeks to Count</strong>
+                        <span>${policy.best_weeks_to_count}</span>
+                    </div>
+                    <div class="policy-card">
+                        <strong>Weeks to Drop</strong>
+                        <span>${policy.worst_weeks_to_drop}</span>
+                    </div>
+                `;
+
+                // Update form fields with current values
+                document.getElementById('minDaysPerWeek').value = policy.min_days_per_week;
+                document.getElementById('rollingWindow').value = policy.rolling_window_weeks;
+                document.getElementById('bestWeeks').value = policy.best_weeks_to_count;
+
+                // Update forecast title with dynamic rolling window
+                document.getElementById('forecastTitle').textContent =
+                    `📊 Compliance Forecast (${policy.rolling_window_weeks}-Week Rolling Window)`;
+            } catch (error) {
+                console.error('Error loading policy:', error);
+                showStatus('configStatus', 'error', 'Failed to load policy configuration');
+            }
+        }
+
+        async function updatePolicy() {
+            try {
+                const minDays = parseInt(document.getElementById('minDaysPerWeek').value);
+                const rollingWindow = parseInt(document.getElementById('rollingWindow').value);
+                const bestWeeks = parseInt(document.getElementById('bestWeeks').value);
+
+                const response = await apiCall('policy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        min_days_per_week: minDays,
+                        rolling_window_weeks: rollingWindow,
+                        best_weeks_to_count: bestWeeks
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus('configStatus', 'success', result.message + ' Refreshing...');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showStatus('configStatus', 'error', result.message);
+                }
+            } catch (error) {
+                showStatus('configStatus', 'error', 'Invalid input: ' + error.message);
+            }
+        }
+
+        async function loadDefaultHolidays() {
+            try {
+                const response = await apiCall('holidays');
+                const result = await response.json();
+
+                if (response.ok && result.holidays && result.holidays.length > 0) {
+                    // Convert to simple format for the textarea
+                    const holidays = result.holidays.map(h => ({
+                        date: h.date,
+                        name: h.name
+                    }));
+                    document.getElementById('holidayData').value = JSON.stringify(holidays, null, 2);
+                    showStatus('uploadStatus', 'success', `Loaded ${result.count} default holidays`);
+                    populateCalendarFromInputs(true);
+                } else {
+                    showStatus('uploadStatus', 'error', 'Failed to load default holidays');
+                }
+            } catch (error) {
+                showStatus('uploadStatus', 'error', 'Error loading holidays: ' + error.message);
+            }
+        }
+
+        async function uploadData(preserveWfh = false) {
+            try {
+                // Use calendar state directly - don't read from textareas
+                const office_days = Array.from(calendarState.office).sort();
+                const wfh_days = Array.from(calendarState.wfh).sort();
+                const holidays = Array.from(calendarState.holidays).sort().map(d => ({
+                    date: d,
+                    name: 'Holiday'
+                }));
+
+                const payload = { office_days, wfh_days, holidays };
+
+                const response = await apiCall('attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus('uploadStatus', 'success', result.message);
+                    renderCalendar();
+                    validateAndShowForecast();
+                    refreshSuggestedWfh();
+                } else {
+                    showStatus('uploadStatus', 'error', result.error);
+                }
+            } catch (error) {
+                showStatus('uploadStatus', 'error', 'Invalid JSON format: ' + error.message);
+            }
+        }
+
+        async function validateAndShowForecast() {
+            try {
+                // Get validation status
+                const validResponse = await apiCall('validate');
+                const validation = await validResponse.json();
+
+                const complianceDiv = document.getElementById('complianceStatus');
+                const className = validation.compliant ? 'compliant' : 'non-compliant';
+                const icon = validation.compliant ? '✅' : '❌';
+
+                let detailsHtml = '';
+                if (validation.details && validation.details.valid) {
+                    const d = validation.details;
+                    detailsHtml = `
+                        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 6px; font-size: 13px;">
+                            <strong style="display: block; margin-bottom: 8px;">📊 Breakdown:</strong>
+                            <div style="margin-bottom: 8px;">Total Office Days (Best 8 weeks): <strong>${d.total_office_days}</strong></div>
+                            <div style="margin-bottom: 8px;">Average: <strong>${d.average} days/week</strong></div>
+                            <details style="margin-top: 10px;">
+                                <summary style="cursor: pointer; font-weight: 600; color: #667eea;">Best 8 Weeks (Counted)</summary>
+                                <div style="margin-top: 8px; max-height: 150px; overflow-y: auto;">
+                                    ${d.best_8_weeks.map(w => `<div style="padding: 4px 0; border-bottom: 1px solid #e5e7eb;">Week ${w.week_start}: ${w.office_days} days</div>`).join('')}
+                                </div>
+                            </details>
+                            <details style="margin-top: 10px;">
+                                <summary style="cursor: pointer; font-weight: 600; color: #999;">Worst 4 Weeks (Dropped)</summary>
+                                <div style="margin-top: 8px; max-height: 100px; overflow-y: auto;">
+                                    ${d.worst_4_weeks.map(w => `<div style="padding: 4px 0; border-bottom: 1px solid #e5e7eb; color: #999;">Week ${w.week_start}: ${w.office_days} days</div>`).join('')}
+                                </div>
+                            </details>
+                        </div>
+                    `;
+                }
+
+                complianceDiv.innerHTML = `<div class="compliance-status ${className}">${icon} ${validation.message}</div>${detailsHtml}`;
+
+                // Get forecast
+                const forecastResponse = await apiCall('forecast');
+                const forecast = await forecastResponse.json();
+
+                const forecastDiv = document.getElementById('forecastChart');
+                if (forecast.forecast && forecast.forecast.length > 0) {
+                    let html = '<div class="forecast-item"><strong>Week</strong><strong>Average Days/Week</strong><strong>Status</strong></div>';
+                    forecast.forecast.forEach((week, idx) => {
+                        const status = week.compliant ? 'compliant' : 'non-compliant';
+                        html += `
+                            <div class="forecast-item">
+                                <span>Week ${week.week_index - 10} (${week.week_start})</span>
+                                <span>${week.average_days} days</span>
+                                <span><span class="forecast-status ${status}"></span>${week.compliant ? 'Compliant' : 'Warning'}</span>
+                            </div>
+                        `;
+                    });
+                    forecastDiv.innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error validating plan:', error);
+            }
+        }
+
+        async function getSuggestions() {
+            try {
+                const numDays = document.getElementById('numDays').value;
+
+                // Include latest calendar data in the request
+                const office_days = Array.from(calendarState.office).sort();
+                const wfh_days = Array.from(calendarState.wfh).sort();
+                const holidays = Array.from(calendarState.holidays).sort().map(d => ({
+                    date: d,
+                    name: 'Holiday'
+                }));
+
+                const response = await apiCall('suggestions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        num_days: parseInt(numDays),
+                        office_days: office_days,
+                        wfh_days: wfh_days,
+                        holidays: holidays
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    calendarState.suggestedWfh = new Set(result.suggested_wfh_days);
+                    applySuggestedWfhToCalendar();
+                    const suggestionsDiv = document.getElementById('suggestionsOutput');
+
+                    if (result.suggested_wfh_days.length === 0) {
+                        suggestionsDiv.innerHTML = '<div class="status-box" style="background: #fff3cd; color: #856404;">No WFH days can be suggested while maintaining compliance. Try marking more office days on the calendar.</div>';
+                    } else {
+                        let html = '<div class="suggestions-list">';
+                        result.suggested_wfh_days.forEach(day => {
+                            // Parse date parts to avoid timezone issues
+                            const [year, month, dayNum] = day.split('-').map(Number);
+                            const dateObj = new Date(year, month - 1, dayNum);
+                            html += `<div class="suggestion-item">📅 ${dateObj.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>`;
+                        });
+                        html += '</div>';
+                        suggestionsDiv.innerHTML = html;
+                    }
+                } else {
+                    document.getElementById('suggestionsOutput').innerHTML = `<div class="status-box error">Error: ${result.error}</div>`;
+                }
+            } catch (error) {
+                console.error('Error getting suggestions:', error);
+                document.getElementById('suggestionsOutput').innerHTML = `<div class="status-box error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+
+            const title = new Date(currentYear, currentMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            document.getElementById('calendarTitle').textContent = title;
+
+            dayNames.forEach((d, idx) => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                // idx 5 = Sat, idx 6 = Sun (weekend headers)
+                if (idx >= 5) {
+                    header.classList.add('weekend');
+                }
+                header.textContent = d;
+                calendarGrid.appendChild(header);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            // Calculate offset for Monday start
+            // JavaScript getDay(): Sun=0, Mon=1, ... Sat=6
+            // We want Mon=0, so: (getDay() + 6) % 7
+            const startOffset = (firstDay.getDay() + 6) % 7;
+
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < startOffset; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-day inactive';
+                calendarGrid.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(currentYear, currentMonth, day);
+                const dayOfWeek = date.getDay(); // 0=Sun, 1=Mon, ... 6=Sat
+                const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+                // Use local date formatting to avoid timezone issues
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const dayStr = String(date.getDate()).padStart(2, '0');
+                const dateStr = `${year}-${month}-${dayStr}`;
+
+                const todayDate = new Date();
+                const todayStr = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
+
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day';
+                cell.textContent = day.toString();
+
+                if (isWeekend) {
+                    cell.classList.add('weekend');
+                } else {
+                    // Only apply status classes and click handler to weekdays
+                    if (dateStr === todayStr) {
+                        cell.classList.add('today');
+                    }
+
+                    if (calendarState.holidays.has(dateStr)) {
+                        cell.classList.add('holiday');
+                    } else if (calendarState.office.has(dateStr)) {
+                        cell.classList.add('office');
+                    } else if (calendarState.wfh.has(dateStr)) {
+                        cell.classList.add('wfh');
+                    } else if (calendarState.suggestedWfh.has(dateStr)) {
+                        cell.classList.add('suggested');
+                    }
+
+                    cell.addEventListener('click', () => toggleDay(dateStr));
+                }
+
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        function toggleDay(dateStr) {
+            // Prevent toggling weekends
+            // Parse date parts to avoid timezone issues
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const date = new Date(year, month - 1, day);
+            const dayOfWeek = date.getDay();
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                return; // Skip weekends
+            }
+
+            if (calendarState.office.has(dateStr)) {
+                calendarState.office.delete(dateStr);
+                calendarState.wfh.add(dateStr);
+            } else if (calendarState.wfh.has(dateStr)) {
+                calendarState.wfh.delete(dateStr);
+                calendarState.holidays.add(dateStr);
+            } else if (calendarState.holidays.has(dateStr)) {
+                calendarState.holidays.delete(dateStr);
+            } else {
+                calendarState.office.add(dateStr);
+            }
+
+            syncOfficeDaysInput();
+            syncHolidaysInput();
+            renderCalendar();
+            uploadData(true);
+        }
+
+        function populateCalendarFromInputs(preserveWfh = false) {
+            const officeDaysRaw = document.getElementById('officeDays').value.trim();
+            const holidaysRaw = document.getElementById('holidayData').value.trim();
+            const office_days = officeDaysRaw ? JSON.parse(officeDaysRaw) : [];
+            const holidays = holidaysRaw ? JSON.parse(holidaysRaw) : [];
+
+            calendarState.office = new Set(office_days);
+            if (!preserveWfh) {
+                calendarState.wfh = new Set();
+            }
+            calendarState.holidays = new Set(holidays.map(h => h.date));
+            calendarState.suggestedWfh = new Set();
+
+            renderCalendar();
+        }
+
+        function syncOfficeDaysInput() {
+            const officeDays = Array.from(calendarState.office).sort();
+            document.getElementById('officeDays').value = JSON.stringify(officeDays, null, 2);
+        }
+
+        function syncHolidaysInput() {
+            const holidays = Array.from(calendarState.holidays).sort().map(d => ({
+                date: d,
+                name: 'Holiday'
+            }));
+            document.getElementById('holidayData').value = JSON.stringify(holidays, null, 2);
+        }
+
+        function uploadFromTextarea() {
+            // Called when user clicks "Upload Data" button - reads from textareas first
+            populateCalendarFromInputs(false);
+            uploadData();
+        }
+
+        function refreshSuggestedWfh() {
+            // Always refresh suggestions when calendar data changes
+            getSuggestions();
+        }
+
+        function applySuggestedWfhToCalendar() {
+            renderCalendar();
+        }
+
+        function prevMonth() {
+            currentMonth -= 1;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear -= 1;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth += 1;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear += 1;
+            }
+            renderCalendar();
+        }
+
+        function showStatus(elementId, type, message) {
+            const el = document.getElementById(elementId);
+            el.className = `status-box ${type}`;
+            el.textContent = message;
+        }
+    </script>
+</body>
+</html>

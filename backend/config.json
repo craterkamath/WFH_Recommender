@@ -1,0 +1,12 @@
+{
+  "policy": {
+    "min_days_per_week": 4,
+    "rolling_window_weeks": 12,
+    "best_weeks_to_count": 8
+  },
+  "flask": {
+    "debug": true,
+    "host": "127.0.0.1",
+    "port": 5000
+  }
+}

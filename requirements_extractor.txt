@@ -1,0 +1,10 @@
+# Calendar Extractor Dependencies
+opencv-python>=4.8.0
+numpy>=1.24.0
+pytesseract>=0.3.10
+
+# Note: You also need to install Tesseract OCR on your system:
+# Windows: Download from https://github.com/UB-Mannheim/tesseract/wiki
+#          Add to PATH or set pytesseract.pytesseract.tesseract_cmd
+# Mac: brew install tesseract
+# Linux: sudo apt install tesseract-ocr
